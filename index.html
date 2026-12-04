@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#11131d">
+<title>Make a Guy</title>
+<style>
+:root{--bg:#0c0e16;--panel:#171a27;--panel2:#202438;--line:#30364d;--text:#f4f5ff;--muted:#9ca4bd;--accent:#9d7bff;--cyan:#5de2d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#272344 0%,#0c0e16 55%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:inherit}.hidden{display:none!important}
+.start{min-height:100vh;display:grid;place-items:center;padding:24px;overflow:hidden;position:relative}
+.start:before,.start:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #9d7bff35;border-radius:50%;animation:orbit 18s linear infinite}.start:after{width:420px;height:420px;animation-direction:reverse}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.hero{position:relative;z-index:1;text-align:center;max-width:650px}.logo{font-size:clamp(3.2rem,10vw,6.8rem);font-weight:950;letter-spacing:-.09em;line-height:.95;background:linear-gradient(120deg,#fff 15%,#bdaaff 55%,#5de2d0);color:transparent;background-clip:text}.eyebrow{color:var(--cyan);font-weight:800;letter-spacing:.22em;font-size:.75rem;margin-bottom:18px}.hero p{color:var(--muted);font-size:1.05rem;line-height:1.6;margin:24px auto 30px}.primary{background:linear-gradient(110deg,#a17dff,#6e83ff);padding:16px 30px;border-radius:15px;font-weight:900;font-size:1.05rem;box-shadow:0 12px 35px #8d70ff44;transition:.2s}.primary:hover{transform:translateY(-3px);filter:brightness(1.1)}.subtle{color:var(--muted);font-size:.8rem;margin-top:18px}
+.app{min-height:100vh;padding:16px;max-width:1500px;margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.brand{font-weight:950;letter-spacing:-.05em;font-size:1.35rem}.brand span{color:var(--accent)}.top-actions{display:flex;gap:8px}.smallbtn{background:var(--panel2);border:1px solid var(--line);padding:9px 13px;border-radius:10px;font-size:.85rem;font-weight:750}
+.workspace{display:flex;gap:14px;align-items:stretch;min-height:calc(100vh - 90px)}.panel{width:min(390px,38%);flex-shrink:0;background:linear-gradient(160deg,#191d2b,#121521);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;max-height:calc(100vh - 100px);overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.panel-head h2{margin:0;font-size:1.05rem}.hint{font-size:.75rem;color:var(--muted)}
+.categories{display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}.cat{white-space:nowrap;background:#24293c;border:1px solid transparent;padding:9px 11px;border-radius:10px;color:#c4c9da;font-size:.8rem;font-weight:800}.cat.active{background:#30284d;border-color:#8f75e8;color:#fff}
+.options{overflow:auto;padding:2px 3px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.option{background:#202538;border:1px solid #343b53;border-radius:12px;padding:10px;text-align:left;min-height:78px;display:flex;align-items:center;gap:10px;transition:.15s}.option:hover{border-color:#8f75e8;transform:translateY(-1px)}.option.selected{border:2px solid var(--cyan);background:#1c3439}.swatch{width:37px;height:37px;border-radius:10px;display:grid;place-items:center;font-size:1.4rem;background:#303750;flex-shrink:0}.option strong{display:block;font-size:.82rem}.option small{display:block;color:var(--muted);font-size:.68rem;margin-top:3px}
+.preview{flex:1;min-width:0;border:1px solid var(--line);border-radius:18px;background:radial-gradient(ellipse at 50% 45%,#30314b 0%,#1b1e30 38%,#111420 78%);position:relative;display:flex;flex-direction:column;overflow:hidden}.preview-top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;z-index:1}.preview-top h2{font-size:.95rem;margin:0}.live{font-size:.7rem;color:var(--cyan);letter-spacing:.12em;font-weight:900}.stage{flex:1;min-height:400px;display:grid;place-items:center;position:relative;overflow:hidden}.stage:before{content:"";position:absolute;width:min(62%,430px);aspect-ratio:1;border:1px solid #ffffff12;border-radius:50%;box-shadow:0 0 0 35px #ffffff05,0 0 0 70px #ffffff03}.stage:after{content:"";position:absolute;bottom:8%;width:48%;height:22px;background:#05060c88;filter:blur(15px);border-radius:50%}
+canvas{position:relative;z-index:1;width:min(82%,520px);height:min(72vh,610px);max-height:610px;object-fit:contain}
+.preview-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;border-top:1px solid #ffffff12;z-index:1}.character-name{font-size:.82rem;color:var(--muted)}.download{background:var(--cyan);color:#081513;padding:12px 17px;border-radius:11px;font-weight:950}
+.right-handed .panel{order:2}.right-handed .preview{order:1}.left-handed .panel{order:1}.left-handed .preview{order:2}
+.overlay{position:fixed;inset:0;background:#05060bdc;z-index:10;display:grid;place-items:center;padding:20px;backdrop-filter:blur(9px)}.dialog{width:min(470px,100%);background:#191d2b;border:1px solid #3b4260;border-radius:20px;padding:23px;box-shadow:0 25px 90px #0009}.dialog h2{margin:0 0 8px;font-size:1.4rem}.dialog p{color:var(--muted);font-size:.9rem;line-height:1.5}.choice-row{display:flex;gap:10px;margin-top:20px}.choice{flex:1;padding:17px 10px;background:#252b40;border:1px solid #414a68;border-radius:14px;font-weight:850}.choice:hover{border-color:var(--cyan)}.pose-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:15px}.pose{padding:14px;background:#252b40;border:1px solid #414a68;border-radius:12px;text-align:left;font-weight:800}.pose span{display:block;font-size:1.5rem;margin-bottom:5px}.pose:hover{border-color:var(--cyan)}.close{float:right;background:#2a3044;border-radius:9px;padding:7px 11px}
+.flash{position:fixed;inset:0;background:white;z-index:20;pointer-events:none;opacity:0}.flash.snap{animation:flash .65s ease-out}@keyframes flash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#242b3e;border:1px solid #4b5575;padding:11px 16px;border-radius:12px;z-index:30;font-size:.85rem;box-shadow:0 10px 30px #0008}
+@media(max-width:760px){.app{padding:10px}.workspace{flex-direction:column;min-height:0}.panel{width:100%;max-height:none;order:2!important}.preview{min-height:470px;order:1!important}.stage{min-height:350px}canvas{height:350px;width:90%}.options{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{margin-bottom:10px}.right-handed .panel,.left-handed .panel{order:2}.right-handed .preview,.left-handed .preview{order:1}}
+</style>
+</head>
+<body>
+<section class="start" id="start">
+ <div class="hero">
+  <div class="eyebrow">YOUR CHARACTER. YOUR RULES.</div>
+  <div class="logo">MAKE<br>A GUY.</div>
+  <p>Build a character from head to toe. Mix the pieces, find your style, choose a pose and take the shot.</p>
+  <button class="primary" id="makeBtn">Make a Guy <span>↗</span></button>
+  <div class="subtle">A tiny character studio · No account · No limits</div>
+ </div>
+</section>
+<main class="app hidden" id="app">
+ <header class="topbar"><div class="brand">MAKE A <span>GUY.</span></div><div class="top-actions"><button class="smallbtn" id="randomBtn">⚄ Randomize</button><button class="smallbtn" id="resetBtn">↺ Reset</button></div></header>
+ <div class="workspace right-handed" id="workspace">
+  <aside class="panel" id="panel">
+   <div class="panel-head"><h2>Build your character</h2><span class="hint">PICK YOUR PIECES</span></div>
+   <nav class="categories" id="categories"></nav>
+   <div class="options" id="options"></div>
+  </aside>
+  <section class="preview">
+   <div class="preview-top"><h2>Character preview</h2><span class="live">● LIVE PREVIEW</span></div>
+   <div class="stage"><canvas id="portrait" width="600" height="720"></canvas></div>
+   <div class="preview-bottom"><span class="character-name" id="characterName">Your guy is taking shape…</span><button class="download" id="downloadBtn">Download image ↓</button></div>
+  </section>
+ </div>
+</main>
+<div class="overlay hidden" id="handDialog"><div class="dialog"><h2>Pick your workspace</h2><p>Which hand do you use? We'll put the building panel on that side and your character preview on the other.</p><div class="choice-row"><button class="choice" data-hand="left">← Left-handed</button><button class="choice" data-hand="right">Right-handed →</button></div></div></div>
+<div class="overlay hidden" id="poseDialog"><div class="dialog"><button class="close" id="closePose">✕</button><h2>Choose your pose</h2><p>Pick how your character should appear in the final photo.</p><div class="pose-grid" id="poseGrid"></div></div></div>
+<div class="flash" id="flash"></div>
+<script>
+const $=id=>document.getElementById(id);
+const data={
+ Head:[['Classic','🙂','classic'],['Round','😶','round'],['Square','😐','square'],['Long','😯','long'],['Big grin','😁','grin'],['Sleepy','😴','sleepy'],['Cool','😎','cool'],['Robot','🤖','robot']],
+ Hair:[['Short','💇','short'],['Spiky','⚡','spiky'],['Curly','🌀','curly'],['Long','〰️','long'],['Bald','◯','bald'],['Side part','↗️','part'],['Mohawk','🔥','mohawk'],['Beanie','🧢','beanie']],
+ Eyes:[['Normal','👀','normal'],['Happy','⌣','happy'],['Sleepy','－','sleepy'],['Surprised','◉','surprised'],['Sunglasses','🕶️','shades'],['Wink','😉','wink']],
+ Top:[['T-shirt','👕','tee'],['Hoodie','🧥','hoodie'],['Jacket','🥼','jacket'],['Suit','🤵','suit'],['Football kit','⚽','kit'],['Striped shirt','▥','stripes'],['Sweater','🧶','sweater'],['Tank top','🎽','tank']],
+ Bottoms:[['Jeans','👖','jeans'],['Shorts','🩳','shorts'],['Track pants','🏃','track'],['Formal trousers','〰️','formal'],['Cargo pants','▤','cargo']],
+ Shoes:[['Sneakers','👟','sneakers'],['Boots','🥾','boots'],['Dress shoes','👞','dress'],['High-tops','👟','hightops'],['Sandals','🩴','sandals']],
+ Accessories:[['Cap','🧢','cap'],['Crown','👑','crown'],['Headphones','🎧','headphones'],['Scarf','🧣','scarf'],['Backpack','🎒','backpack'],['Necklace','📿','necklace'],['Glasses','🤓','glasses'],['Wings','🪽','wings'],['Cape','🦸','cape'],['Watch','⌚','watch']],
+ Colors:[['Lavender','🟣','#a98aff'],['Ocean','🔵','#428bdb'],['Mint','🟢','#5dc7a6'],['Sunset','🟠','#ed8b55'],['Rose','🔴','#e46c91'],['Yellow','🟡','#e8c64e'],['White','⚪','#e8e9f2'],['Black','⚫','#252938']],
+ Skin:[['Light','🏻','#f2c7a5'],['Warm','🏼','#d99c70'],['Tan','🏽','#b97850'],['Brown','🏾','#875333'],['Deep','🏿','#593725']]
+};
+const defaults={Head:'classic',Hair:'short',Eyes:'normal',Top:'tee',Bottoms:'jeans',Shoes:'sneakers',Accessories:'cap',Colors:'#a98aff',Skin:'#d99c70'};
+let selected={...defaults},category='Head',hand='right',pose='stand';
+const poses=[['Stand','🧍','stand'],['Power pose','💪','power'],['Wave','👋','wave'],['Jump','🦘','jump'],['Run','🏃','run'],['Sit','🪑','sit']];
+function renderCategories(){ $('categories').innerHTML=Object.keys(data).map(c=>`<button class="cat ${c===category?'active':''}" data-cat="${c}">${c}</button>`).join('');}
+function renderOptions(){ $('options').innerHTML=data[category].map(([name,emoji,val])=>`<button class="option ${selected[category]===val?'selected':''}" data-value="${val}"><span class="swatch">${emoji}</span><span><strong>${name}</strong><small>${category==='Colors'||category==='Skin'?'Color choice':'Style option'}</small></span></button>`).join('');}
+function setCategory(c){category=c;renderCategories();renderOptions()}
+$('categories').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(b)setCategory(b.dataset.cat)});
+$('options').addEventListener('click',e=>{let b=e.target.closest('[data-value]');if(b){selected[category]=b.dataset.value;renderOptions();draw()}});
+function rounded(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function draw(){
+ const c=$('portrait'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.save();
+ const skin=selected.Skin,shirt=selected.Colors,head=selected.Head,hair=selected.Hair,top=selected.Top,bottom=selected.Bottoms,shoes=selected.Shoes,acc=selected.Accessories;
+ let tilt=pose==='jump'?-0.16:pose==='run'?-.12:pose==='sit'?.08:0;
+ x.translate(300,365);x.rotate(tilt);x.translate(-300,-365);
+ // cape / wings behind body
+ if(acc==='wings'){x.fillStyle='#e9edf8';x.beginPath();x.moveTo(240,330);x.quadraticCurveTo(105,235,95,360);x.quadraticCurveTo(180,390,255,390);x.fill();x.beginPath();x.moveTo(360,330);x.quadraticCurveTo(495,235,505,360);x.quadraticCurveTo(420,390,345,390);x.fill()}
+ if(acc==='cape'){x.fillStyle='#8e4dce';x.beginPath();x.moveTo(235,310);x.lineTo(365,310);x.lineTo(425,570);x.lineTo(175,570);x.fill()}
+ // legs
+ let legY=475,legSpread=pose==='run'||pose==='jump'?48:24;
+ x.fillStyle=bottom==='shorts'?'#526caa':'#344c78';
+ if(bottom==='shorts'){rounded(x,220,440,75,105,17);rounded(x,305,440,75,105,17);x.fillStyle='#344c78';rounded(x,232,520,48,112,14);rounded(x,320,520,48,112,14)}
+ else if(pose==='sit'){rounded(x,220,455,78,135,18);rounded(x,300,455,78,135,18);x.fillStyle='#344c78';rounded(x,240,565,48,65,12);rounded(x,315,565,48,65,12)}
+ else {x.save();if(pose==='run'||pose==='jump'){x.translate(0,pose==='jump'?-35:0);x.rotate(-.16);rounded(x,222,450,64,170,18);x.rotate(.32);rounded(x,315,450,64,170,18)}else{rounded(x,232,450,58,175,17);rounded(x,310,450,58,175,17)}x.restore()}
+ // shoes
+ x.fillStyle='#252a3c';rounded(x,207,612,88,37,15);rounded(x,300,612,88,37,15);x.fillStyle='#f1f2f8';rounded(x,211,638,82,9,5);rounded(x,304,638,82,9,5);
+ // arms
+ x.strokeStyle=skin;x.lineWidth=36;x.lineCap='round';
+ if(pose==='wave'){x.beginPath();x.moveTo(225,345);x.lineTo(170,285);x.lineTo(165,205);x.stroke();x.beginPath();x.moveTo(375,345);x.lineTo(420,425);x.stroke()}
+ else if(pose==='power'){x.beginPath();x.moveTo(225,345);x.lineTo(175,285);x.lineTo(220,250);x.stroke();x.beginPath();x.moveTo(375,345);x.lineTo(425,285);x.lineTo(380,250);x.stroke()}
+ else if(pose==='run'||pose==='jump'){x.beginPath();x.moveTo(225,345);x.lineTo(175,410);x.stroke();x.beginPath();x.moveTo(375,345);x.lineTo(425,290);x.stroke()}
+ else{x.beginPath();x.moveTo(225,345);x.lineTo(195,450);x.stroke();x.beginPath();x.moveTo(375,345);x.lineTo(405,450);x.stroke()}
+ // torso
+ x.fillStyle=shirt; if(top==='hoodie'){rounded(x,210,285,180,205,35);x.fillStyle='#ffffff35';rounded(x,265,420,70,38,12)}
+ else if(top==='suit'){rounded(x,210,285,180,205,24);x.fillStyle='#f0f1fa';x.beginPath();x.moveTo(270,290);x.lineTo(300,350);x.lineTo(330,290);x.fill();x.fillStyle='#292d43';x.fillRect(294,350,12,120)}
+ else if(top==='jacket'){rounded(x,210,285,180,205,24);x.strokeStyle='#ffffff88';x.lineWidth=5;x.beginPath();x.moveTo(300,295);x.lineTo(300,480);x.stroke()}
+ else{rounded(x,215,290,170,195,25);if(top==='stripes'){x.fillStyle='#ffffff66';for(let yy=325;yy<470;yy+=35)x.fillRect(220,yy,160,12)}}
+ // neck
+ x.fillStyle=skin;rounded(x,273,255,54,62,15);
+ // head shapes
+ x.fillStyle=skin;let hx=300,hy=195,hw=head==='long'?122:head==='square'?142:head==='round'?142:132,hh=head==='long'?155:head==='square'?142:head==='round'?142:150;
+ if(head==='robot'){x.fillStyle='#aebbd0';rounded(x,hx-hw/2,hy-hh/2,hw,hh,25)}
+ else if(head==='square'){rounded(x,hx-hw/2,hy-hh/2,hw,hh,32)}
+ else{ x.beginPath();x.ellipse(hx,hy,hw/2,hh/2,0,0,Math.PI*2);x.fill()}
+ // ears
+ x.fillStyle=skin;x.beginPath();x.ellipse(300-hw/2-5,205,13,23,0,0,7);x.ellipse(300+hw/2+5,205,13,23,0,0,7);x.fill();
+ // hair
+ x.fillStyle='#302438';if(hair!=='bald'&&hair!=='beanie'){
+ x.beginPath();if(hair==='mohawk'){x.moveTo(260,125);x.quadraticCurveTo(300,55,340,125);x.lineTo(325,145);x.lineTo(275,145)}
+ else if(hair==='spiky'){x.moveTo(235,150);x.lineTo(250,95);x.lineTo(275,125);x.lineTo(300,80);x.lineTo(320,125);x.lineTo(350,95);x.lineTo(365,155);x.quadraticCurveTo(300,110,235,150)}
+ else if(hair==='long'){x.moveTo(235,180);x.quadraticCurveTo(225,85,300,90);x.quadraticCurveTo(375,85,365,180);x.lineTo(360,300);x.lineTo(340,280);x.lineTo(340,145);x.quadraticCurveTo(300,120,260,145);x.lineTo(260,280);x.lineTo(240,300)}
+ else if(hair==='curly'){x.ellipse(300,135,70,43,0,Math.PI,Math.PI*2);for(let i=0;i<7;i++){x.beginPath();x.arc(245+i*18,125+(i%2)*-12,17,0,7);x.fill()}}
+ else if(hair==='part'){x.moveTo(235,160);x.quadraticCurveTo(240,90,320,105);x.quadraticCurveTo(375,115,365,165);x.quadraticCurveTo(315,125,280,150);x.closePath()}
+ else{x.ellipse(300,135,67,37,0,Math.PI,Math.PI*2)}
+ x.fill()}
+ if(hair==='beanie'||acc==='cap'){x.fillStyle=hair==='beanie'?'#d75e75':'#394e8b';x.beginPath();x.arc(300,140,70,Math.PI,Math.PI*2);x.fill();x.fillRect(232,140,136,15)}
+ if(acc==='crown'){x.fillStyle='#f0c84b';x.beginPath();x.moveTo(245,130);x.lineTo(250,85);x.lineTo(280,112);x.lineTo(300,70);x.lineTo(322,112);x.lineTo(350,85);x.lineTo(355,130);x.fill()}
+ // face
+ x.fillStyle='#292333';if(selected.Eyes==='shades'||acc==='glasses'){rounded(x,245,180,48,26,9);rounded(x,307,180,48,26,9);x.fillRect(293,190,14,5)}else if(selected.Eyes==='happy'){x.strokeStyle='#292333';x.lineWidth=5;x.beginPath();x.arc(270,190,12,Math.PI,0);x.arc(330,190,12,Math.PI,0);x.stroke()}else{x.beginPath();x.arc(270,190,6,0,7);x.arc(330,190,6,0,7);x.fill()}
+ x.strokeStyle='#8e4d4a';x.lineWidth=5;x.lineCap='round';x.beginPath();if(selected.Eyes==='sleepy'){x.moveTo(280,230);x.lineTo(320,230)}else if(head==='grin'){x.arc(300,220,25,0,Math.PI)}else{x.arc(300,218,17,.15,Math.PI-.15)}x.stroke();
+ if(acc==='headphones'){x.strokeStyle='#33394e';x.lineWidth=13;x.beginPath();x.arc(300,150,78,Math.PI,Math.PI*2);x.stroke();x.fillStyle='#505b7a';rounded(x,218,145,20,55,9);rounded(x,362,145,20,55,9)}
+ if(acc==='scarf'){x.fillStyle='#e65f73';rounded(x,257,280,86,25,9);rounded(x,320,290,22,75,8)}
+ if(acc==='necklace'){x.strokeStyle='#e8c85a';x.lineWidth=4;x.beginPath();x.arc(300,290,35,.2,Math.PI-.2);x.stroke()}
+ if(acc==='backpack'){x.fillStyle='#db8d48';rounded(x,180,330,38,130,14)}
+ if(acc==='watch'){x.fillStyle='#e4c65b';rounded(x,390,435,28,18,5)}
+ x.restore();
+ $('characterName').textContent=`${data.Head.find(a=>a[2]===head)[0]} head · ${data.Top.find(a=>a[2]===top)[0]} · ${pose} pose`;
+}
+function randomize(){for(let k in data){let a=data[k];selected[k]=a[Math.floor(Math.random()*a.length)][2]}renderOptions();draw()}
+$('randomBtn').onclick=randomize;
+$('resetBtn').onclick=()=>{selected={...defaults};pose='stand';setCategory('Head');draw()};
+$('makeBtn').onclick=()=>$('handDialog').classList.remove('hidden');
+document.querySelectorAll('[data-hand]').forEach(b=>b.onclick=()=>{hand=b.dataset.hand;$('workspace').className='workspace '+hand+'-handed';$('handDialog').classList.add('hidden');$('start').classList.add('hidden');$('app').classList.remove('hidden');draw()});
+$('downloadBtn').onclick=()=>{$('poseGrid').innerHTML=poses.map(([n,e,v])=>`<button class="pose" data-pose="${v}"><span>${e}</span>${n}</button>`).join('');$('poseDialog').classList.remove('hidden')};
+$('closePose').onclick=()=>$('poseDialog').classList.add('hidden');
+$('poseGrid').onclick=e=>{let b=e.target.closest('[data-pose]');if(!b)return;pose=b.dataset.pose;draw();$('poseDialog').classList.add('hidden');setTimeout(()=>{let flash=$('flash');flash.classList.remove('snap');void flash.offsetWidth;flash.classList.add('snap');setTimeout(()=>{let c=$('portrait'),a=document.createElement('a');a.download='my-guy.png';a.href=c.toDataURL('image/png');a.click();toast('📸 Photo captured! Your character image is downloading.')},230)},80)};
+function toast(msg){let t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+renderCategories();renderOptions();draw();
+</script>
+</body>
+</html>
